@@ -5206,6 +5206,8 @@ func _handle_create_result(res: Dictionary, account_epoch: int) -> void:
 				_say_warning(tr("STATUS_NO_CORE"))
 			"SPEND_CAP":
 				_say_warning(tr("STATUS_SPEND_CAP"))
+			"PHOTO_GONE":
+				_say_warning(tr("STATUS_PHOTO_GONE"), true)
 			"VIBE_UNAVAILABLE":
 				_say_warning(tr("STATUS_VIBE_UNAVAILABLE"), true)
 			"INVALID_VIBE":

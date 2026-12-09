@@ -202,6 +202,18 @@ Deno.serve(async (req) => {
   }
 
   // ------------------------------------------------------------ signed URL
+  // Foto hanya dibutuhkan kalau Vision belum jalan. Tanpa cek ini, foto yang
+  // sudah terhapus membuat retry gagal 5xx dan client mengulang selamanya.
+  if (!lanjutkan) {
+    const slash = photoPath.lastIndexOf("/");
+    const { data: ada } = await db.storage.from("photos").list(photoPath.slice(0, slash), {
+      search: photoPath.slice(slash + 1),
+      limit: 1,
+    });
+    if (!ada?.some((f) => f.name === photoPath.slice(slash + 1))) {
+      return json(410, { error: "PHOTO_GONE" });
+    }
+  }
   const { data: signed, error: errSigned } = await db.storage
     .from("photos")
     .createSignedUrl(photoPath, TTL_SIGNED_URL);
