@@ -6,7 +6,6 @@
 // Yang menggantikannya adalah tanda tangan webhook, dan itu wajib — lihat
 // _shared/webhook_signature.ts.
 
-import { isGptImageModel } from "../_shared/pricing.mjs";
 import { adminClient, json } from "../_shared/supa.ts";
 import { verifikasiTandaTangan } from "../_shared/webhook_signature.ts";
 import { finalizeSheet, type FacingAuditResult } from "../_shared/finalize_sheet.ts";
@@ -217,7 +216,7 @@ async function cobaRetrySafetyEvolution(
   rawInput: unknown,
 ): Promise<boolean> {
   if (
-    !isGptImageModel(gen.model)
+    gen.model !== "openai/gpt-image-2"
     || Number(gen.image_attempts ?? 1) >= 2
   ) return false;
   const input = evolutionImageSafetyRetryInput(rawInput);

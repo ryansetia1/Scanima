@@ -173,6 +173,14 @@ export async function runPrediction(model, input, pollMs = POLL_INTERVAL_MS) {
 
 // ---------------------------------------------------------------- Vision
 
+// ponytail: salinan adaptVisionInput di functions/_shared/replicate.ts; model
+// openai/* memakai system_prompt + image_input dan tanpa parameter Gemini.
+// Facing audit (--skip-facing) belum memakainya.
+function adaptVisionInput(input) {
+  if (!VISION_MODEL.startsWith("openai/")) return input;
+  return { prompt: input.prompt, system_prompt: input.system_instruction, image_input: input.images };
+}
+
 async function callVision(photo, systemPrompt, schema) {
   const input = {
     prompt: "Analyse the attached photograph now. Respond with the JSON object only.",
@@ -193,7 +201,7 @@ async function callVision(photo, systemPrompt, schema) {
   let lastError;
   let attempts = 0;
   for (const temperature of [0.4, 0]) {
-    const res = await runPrediction(VISION_MODEL, { ...input, temperature }, VISION_POLL_MS);
+    const res = await runPrediction(VISION_MODEL, adaptVisionInput({ ...input, temperature }), VISION_POLL_MS);
     attempts++;
     try {
       return { vision: extractJson(res.output), seconds: res.seconds, attempts };

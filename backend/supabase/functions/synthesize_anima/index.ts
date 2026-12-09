@@ -5,7 +5,6 @@
 // Vision or image generation. A technical failure refunds Core + Bits and
 // reopens the pair/mode slot.
 
-import { isGptImageModel, resolveImageModel } from "../_shared/pricing.mjs";
 import { adminClient, clientVersionGate, corsPreflight, json } from "../_shared/supa.ts";
 import { extractJson, VISION_THINKING } from "../_shared/vision.mjs";
 import { buildEvolutionIdleReference } from "../_shared/evolution.mjs";
@@ -38,7 +37,6 @@ type Body = {
   source_b_stage?: number;
   mode?: string;
   result_anima_id?: string;
-  image_model?: string;
 };
 
 type SourceSnapshot = {
@@ -440,7 +438,7 @@ Deno.serve(async (req) => {
     .in("key", ["image_model", "synthesis_prompt_version"]);
   if (configError) return json(500, { error: configError.message });
   const config = Object.fromEntries((configRows ?? []).map((row) => [row.key, row.value]));
-  const imageModel = resolveImageModel(body.image_model, configString(config.image_model, "openai/gpt-image-2"));
+  const imageModel = configString(config.image_model, "openai/gpt-image-2");
   const promptVersion = configString(config.synthesis_prompt_version, "v42");
   const promptBundle = PROMPTS as Record<
     string,
@@ -634,7 +632,7 @@ Deno.serve(async (req) => {
     sourceB,
     mode,
   );
-  const imageInput = isGptImageModel(imageModel)
+  const imageInput = imageModel === "openai/gpt-image-2"
     ? {
       prompt: imagePrompt,
       input_images: [references.urls.source_a, references.urls.source_b],

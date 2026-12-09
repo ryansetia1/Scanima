@@ -15,7 +15,7 @@ import {
   evolutionWebhookUrl,
   validateEvolutionPlan,
 } from "../_shared/evolution.mjs";
-import { BIAYA_VISION_USD, biayaGambarUsd, isGptImageModel, resolveImageModel } from "../_shared/pricing.mjs";
+import { BIAYA_VISION_USD, biayaGambarUsd } from "../_shared/pricing.mjs";
 import {
   dispatchDefinitelyNotStarted,
   jalankanPrediksi,
@@ -246,7 +246,6 @@ Deno.serve(async (req) => {
     idempotency_key?: string;
     resume_only?: boolean;
     operation?: string;
-    image_model?: string;
   };
   try {
     body = await req.json();
@@ -268,7 +267,7 @@ Deno.serve(async (req) => {
     .in("key", ["image_model", "evolution_prompt_version"]);
   const konfig = Object.fromEntries((konfigRows ?? []).map((r) => [r.key, r.value]));
 
-  const modelGambar = resolveImageModel(body.image_model, (konfig.image_model as string) ?? "openai/gpt-image-2");
+  const modelGambar = (konfig.image_model as string) ?? "openai/gpt-image-2";
   const versiPrompt = configString(konfig.evolution_prompt_version, "v21");
   const biaya = BIAYA_VISION_USD + biayaGambarUsd(modelGambar, KUALITAS_GAMBAR);
 
@@ -760,7 +759,7 @@ Deno.serve(async (req) => {
   const ctx = buildEvolvePromptContext(captureVision, begin.capture_metadata ?? {});
 
   const prompt = assembleEvolvePrompt(prompts.sprite_sheet_evolve, plan, ctx);
-  const input = isGptImageModel(modelGambar)
+  const input = modelGambar === "openai/gpt-image-2"
     ? {
       prompt,
       input_images: [referenceUrl],

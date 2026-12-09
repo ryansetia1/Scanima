@@ -380,7 +380,6 @@ func _ready() -> void:
 	_seeker_menu_sheet.battle_shake_changed.connect(GameState.set_battle_shake_enabled)
 	_seeker_menu_sheet.haptics_changed.connect(GameState.set_haptics_enabled)
 	_seeker_menu_sheet.chapter_push_changed.connect(_set_chapter_push)
-	_seeker_menu_sheet.image_model_changed.connect(GameState.set_image_model)
 	_seeker_onboarding_sheet.submit_requested.connect(_complete_seeker_profile)
 	_seeker_profile_view.back_requested.connect(_return_from_overlay)
 	_seeker_profile_view.help_requested.connect(_show_details_help)
@@ -2898,8 +2897,7 @@ func _open_settings() -> void:
 		GameState.chapter_push_enabled(),
 		GameState.music_enabled(),
 		GameState.battle_shake_enabled(),
-		GameState.haptics_enabled(),
-		GameState.image_model()
+		GameState.haptics_enabled()
 	)
 
 
