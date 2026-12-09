@@ -52,6 +52,22 @@ async function buat(
 }
 
 /**
+ * Skema input Vision berbeda per vendor. Semua pemanggil menulis dialek Gemini
+ * (images, system_instruction, thinking_*); model openai/* memakai image_input
+ * dan system_prompt, dan tidak punya parameter sampling/thinking Gemini.
+ * ponytail: hanya prompt/system_prompt/image_input yang dikirim; token cap dan
+ * reasoning_effort milik model OpenAI belum diset. Tambahkan di sini kalau JSON
+ * terpotong.
+ */
+function adaptVisionInput(model: string, input: Record<string, unknown>): Record<string, unknown> {
+  if (!model.startsWith("openai/")) return input;
+  const out: Record<string, unknown> = { prompt: input.prompt };
+  if (input.system_instruction !== undefined) out.system_prompt = input.system_instruction;
+  if (input.images !== undefined) out.image_input = input.images;
+  return out;
+}
+
+/**
  * Panggilan yang ditunggu sampai selesai. Hanya untuk Vision: ia selesai dalam
  * hitungan detik pada thinking terbatas, dan hasilnya dibutuhkan sebelum kita
  * boleh memutuskan mendebit Genesis Core.
@@ -61,6 +77,7 @@ export async function jalankanPrediksi(
   input: Record<string, unknown>,
   batasMs = 60_000,
 ): Promise<unknown> {
+  input = adaptVisionInput(model, input);
   // Prefer: wait membuat Replicate menahan respons sampai prediksi selesai,
   // jadi kasus normal tidak melakukan polling sama sekali. Polling di bawah
   // hanya jaring pengaman kalau ia lambat, dan GET tidak berbiaya.
