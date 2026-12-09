@@ -74,6 +74,7 @@ var preferences: Dictionary = {
 	"chapter_push_enabled": false,
 	"battle_shake_enabled": true,
 	"haptics_enabled": true,
+	"image_model": "",
 }
 
 ## Anima terakhir yang berhasil dimuat, supaya app bisa langsung menampilkannya
@@ -481,6 +482,17 @@ func set_haptics_enabled(enabled: bool) -> void:
 
 func haptics_enabled() -> bool:
 	return bool(preferences.get("haptics_enabled", true))
+
+
+## Pilihan model gambar untuk uji coba; kosong = ikut default server. Server
+## hanya menerima nilai di allowlist-nya, jadi isi asing tidak berbahaya.
+func set_image_model(model: String) -> void:
+	preferences["image_model"] = model
+	save()
+
+
+func image_model() -> String:
+	return str(preferences.get("image_model", ""))
 
 
 func set_chapter_push_enabled(enabled: bool) -> void:

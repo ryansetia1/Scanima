@@ -31,7 +31,7 @@ import {
   VISION_THINKING,
   visionInstruction,
 } from "../_shared/vision.mjs";
-import { biayaGambarUsd } from "../_shared/pricing.mjs";
+import { biayaGambarUsd, isGptImageModel, resolveImageModel } from "../_shared/pricing.mjs";
 import { jalankanPrediksi, mulaiGeneration } from "../_shared/replicate.ts";
 import PROMPTS from "../_shared/prompts.generated.ts";
 
@@ -93,6 +93,7 @@ Deno.serve(async (req) => {
     idempotency_key?: string;
     nickname?: string;
     capture_vibe?: string;
+    image_model?: string;
   };
   try {
     body = await req.json();
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
       "feature_animals",
     ]);
   const konfig = Object.fromEntries((konfigRows ?? []).map((r) => [r.key, r.value]));
-  let modelGambar = (konfig.image_model as string) ?? "openai/gpt-image-2";
+  let modelGambar = resolveImageModel(body.image_model, (konfig.image_model as string) ?? "openai/gpt-image-2");
   const versiPromptConfigured = (konfig.prompt_version as string) ?? "v7";
   const featureTypingV13 = configBool(konfig.feature_typing_v13);
   const featureUnique = configBool(konfig.feature_unique_generation);
@@ -432,7 +433,7 @@ Deno.serve(async (req) => {
     captureVibe,
     prompts.vibe_directions ?? null,
   );
-  const input = modelGambar === "openai/gpt-image-2"
+  const input = isGptImageModel(modelGambar)
     ? {
       prompt,
       input_images: [urlFoto],

@@ -240,15 +240,17 @@ func evolve_anima(
 	idempotency_key: String,
 	resume_only: bool = false
 ) -> Dictionary:
+	var evolve_body := {
+		"anima_id": anima_id,
+		"idempotency_key": idempotency_key,
+		"resume_only": resume_only,
+	}
+	_attach_image_model(evolve_body)
 	return await _send(
 		HTTPClient.METHOD_POST,
 		URL_BASE + "/functions/v1/evolve_anima",
 		_headers(true, ["content-type: application/json"]),
-		JSON.stringify({
-			"anima_id": anima_id,
-			"idempotency_key": idempotency_key,
-			"resume_only": resume_only,
-		}).to_utf8_buffer(),
+		JSON.stringify(evolve_body).to_utf8_buffer(),
 		TIMEOUT_FUNGSI_SEC
 	)
 
@@ -271,6 +273,7 @@ func evolution_history(anima_id: String) -> Dictionary:
 func synthesize_anima(operation: String, payload: Dictionary = {}) -> Dictionary:
 	var body := payload.duplicate(true)
 	body["operation"] = operation
+	_attach_image_model(body)
 	return await _send(
 		HTTPClient.METHOD_POST,
 		URL_BASE + "/functions/v1/synthesize_anima",
@@ -388,6 +391,7 @@ func create_anima(
 	}
 	if not nickname.is_empty():
 		body["nickname"] = nickname
+	_attach_image_model(body)
 	return await _send(
 		HTTPClient.METHOD_POST,
 		URL_BASE + "/functions/v1/create_anima",
@@ -395,6 +399,13 @@ func create_anima(
 		JSON.stringify(body).to_utf8_buffer(),
 		TIMEOUT_FUNGSI_SEC
 	)
+
+
+## Pilihan model gambar dari Settings; server mengabaikan yang tidak di allowlist.
+func _attach_image_model(body: Dictionary) -> void:
+	var model := GameState.image_model()
+	if not model.is_empty():
+		body["image_model"] = model
 
 
 func timezone_offset_minutes() -> int:
