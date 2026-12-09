@@ -267,6 +267,7 @@ Deno.serve(async (req) => {
       });
     } catch (e) {
       await db.rpc("refund_scan_charge", { p_owner: uid, p_reason: "vision_error" });
+      console.error("vision_error:", e instanceof Error ? e.message : String(e));
       return json(502, { error: e instanceof Error ? e.message : String(e) });
     }
 
@@ -295,6 +296,7 @@ Deno.serve(async (req) => {
       );
     } catch (e) {
       await db.rpc("refund_scan_charge", { p_owner: uid, p_reason: "vision_unparseable" });
+      console.error("vision_unparseable:", e instanceof Error ? e.message : String(e));
       return json(502, { error: e instanceof Error ? e.message : String(e) });
     }
 
